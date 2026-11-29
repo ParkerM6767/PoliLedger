@@ -44,15 +44,23 @@ export type VoteRow = {
   result: string | null;
   position: string;
   billId: string | null;
+  billLabel: string | null;
+  billTitle: string | null;
 };
 
 export type StockTrade = {
   tradeId: number;
   ticker: string | null;
   assetName: string | null;
+  assetType: string | null;
   transactionType: string | null;
   amountRange: string | null;
   transactionDate: string;
+  disclosureDate: string | null;
+  owner: string | null;
+  filingDocId: string | null;
 };
+
+export type PaperFiling = { docId: string; filingYear: number; filingDate: string | null };
 
 export type YearTotal = { year: number; total: number };

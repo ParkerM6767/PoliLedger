@@ -3,7 +3,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { listCurrentMembers, MEMBER_PAGE_SIZE, type CongressMember } from '@/api/congress';
 import { fetchCurrentLegislators, pickFecCandidateId, type Legislator } from '@/api/legislators';
 import type { Chamber, Party } from '@/db/types';
-import { markAppSync } from '@/ingest/freshness';
+import { EXPIRY, markAppSync } from '@/ingest/freshness';
 import { stateCode } from '@/lib/states';
 
 export type Report = (completed: number, total: number, label: string) => void;
@@ -88,7 +88,7 @@ export async function ingestMembers(db: SQLiteDatabase, report: Report = () => {
         p.termEnd
       );
     }
-    await markAppSync(db, 'members', 'congress.gov');
+    await markAppSync(db, 'members', 'congress.gov', EXPIRY.members);
   });
   report(total, total, `Saved ${members.length} officials`);
   return members.length;

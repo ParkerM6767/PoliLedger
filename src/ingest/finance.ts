@@ -8,7 +8,7 @@ import {
   toNumber,
   type FecReport,
 } from '@/api/fec';
-import { markFetched } from '@/ingest/freshness';
+import { EXPIRY, markFetched } from '@/ingest/freshness';
 
 const MAX_REPORT_PAGES = 3;
 const dateOnly = (value: string | null) => value?.slice(0, 10) ?? null;
@@ -30,7 +30,7 @@ export async function ingestFinance(db: SQLiteDatabase, bioguideId: string) {
     bioguideId
   );
   if (!official?.fecId) {
-    await markFetched(db, bioguideId, 'finance', 'openfec');
+    await markFetched(db, bioguideId, 'finance', 'openfec', EXPIRY.finance);
     return;
   }
 
@@ -126,6 +126,6 @@ export async function ingestFinance(db: SQLiteDatabase, bioguideId: string) {
       bioguideId
     );
 
-    await markFetched(db, bioguideId, 'finance', 'openfec');
+    await markFetched(db, bioguideId, 'finance', 'openfec', EXPIRY.finance);
   });
 }

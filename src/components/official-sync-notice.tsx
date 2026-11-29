@@ -13,7 +13,7 @@ export function OfficialSyncNotice({ id }: { id: string }) {
       <View className="flex-row items-center justify-center gap-2 py-1">
         <ActivityIndicator size="small" />
         <Text className="text-xs text-neutral-500 dark:text-neutral-400">
-          Updating from Congress.gov and OpenFEC
+          Updating legislation and campaign finance data
         </Text>
       </View>
     );

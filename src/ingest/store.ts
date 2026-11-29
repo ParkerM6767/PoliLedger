@@ -6,7 +6,7 @@ export type SyncProgress = {
   error?: string;
 };
 
-export type OfficialSyncState = { status: 'running' | 'done' | 'error'; error?: string };
+export type OfficialSyncState = { status: 'running' | 'done' | 'error'; error?: string; detail?: string };
 
 let progress: SyncProgress = { status: 'idle', label: '', completed: 0, total: 0 };
 let dataVersion = 0;

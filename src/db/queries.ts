@@ -4,6 +4,7 @@ import type {
   ContributionSummary,
   FeedBill,
   Official,
+  PaperFiling,
   SponsoredBill,
   StockTrade,
   VoteRow,
@@ -42,6 +43,7 @@ export function getRecentBills(db: SQLiteDatabase, limit = 20) {
     `SELECT b.bill_id AS billId, b.short_title AS shortTitle, b.act_name AS actName,
             b.introduced_date AS introducedDate, b.status, p.full_name AS sponsorName
      FROM bill b LEFT JOIN politician p ON p.bioguide_id = b.sponsor_id
+     WHERE b.introduced_date IS NOT NULL
      ORDER BY b.introduced_date DESC LIMIT ?`,
     limit
   );
@@ -61,10 +63,11 @@ export function getSponsoredBillsForYear(db: SQLiteDatabase, id: string, year: n
 export function getVotesForYear(db: SQLiteDatabase, id: string, year: number) {
   return db.getAllAsync<VoteRow>(
     `SELECT v.vote_id AS voteId, v.vote_date AS voteDate, v.question, v.result, vr.position,
-            v.bill_id AS billId
+            v.bill_id AS billId, b.short_title AS billLabel, b.act_name AS billTitle
      FROM vote_record vr JOIN vote v ON v.vote_id = vr.vote_id
+     LEFT JOIN bill b ON b.bill_id = v.bill_id
      WHERE vr.politician_id = ? AND strftime('%Y', v.vote_date) = ?
-     ORDER BY v.vote_date DESC`,
+     ORDER BY v.vote_date DESC, v.vote_id DESC`,
     id,
     String(year)
   );
@@ -98,22 +101,33 @@ export function getAssetsByYear(db: SQLiteDatabase, id: string) {
   );
 }
 
-export async function getTradeYears(db: SQLiteDatabase, id: string) {
-  const rows = await db.getAllAsync<{ year: number }>(
-    `SELECT DISTINCT CAST(strftime('%Y', transaction_date) AS INTEGER) AS year
-     FROM stock_trade WHERE politician_id = ? ORDER BY year DESC`,
+export function getTradeCountsByYear(db: SQLiteDatabase, id: string) {
+  return db.getAllAsync<{ year: number; count: number }>(
+    `SELECT CAST(strftime('%Y', transaction_date) AS INTEGER) AS year, COUNT(*) AS count
+     FROM stock_trade WHERE politician_id = ? GROUP BY year ORDER BY year DESC`,
     id
   );
-  return rows.map((r) => r.year);
 }
 
 export function getTradesForYear(db: SQLiteDatabase, id: string, year: number) {
   return db.getAllAsync<StockTrade>(
-    `SELECT trade_id AS tradeId, ticker, asset_name AS assetName, transaction_type AS transactionType,
-            amount_range AS amountRange, transaction_date AS transactionDate
+    `SELECT trade_id AS tradeId, ticker, asset_name AS assetName, asset_type AS assetType,
+            transaction_type AS transactionType, amount_range AS amountRange,
+            transaction_date AS transactionDate, disclosure_date AS disclosureDate, owner,
+            filing_doc_id AS filingDocId
      FROM stock_trade WHERE politician_id = ? AND strftime('%Y', transaction_date) = ?
-     ORDER BY transaction_date DESC`,
+     ORDER BY transaction_date DESC, trade_id`,
     id,
     String(year)
+  );
+}
+
+export function getPaperFilings(db: SQLiteDatabase, id: string, year: number) {
+  return db.getAllAsync<PaperFiling>(
+    `SELECT doc_id AS docId, filing_year AS filingYear, filing_date AS filingDate FROM disclosure_filing
+     WHERE politician_id = ? AND filing_year = ? AND is_electronic = 0
+     ORDER BY filing_date DESC`,
+    id,
+    year
   );
 }

@@ -4,7 +4,7 @@ import { USE_MOCK_DATA } from '@/api/config';
 import { seedMockData } from '@/db/seed';
 
 export const DATABASE_NAME = 'poliledger.db';
-const DATABASE_VERSION = 2;
+const DATABASE_VERSION = 4;
 
 // Mirrors the design-doc ERD, with these deviations: vote.bill_id is nullable
 // (procedural/nomination votes), congress_number is a plain integer, and two tables the
@@ -164,7 +164,49 @@ CREATE INDEX idx_committee_report_committee ON committee_report(fec_committee_id
 CREATE UNIQUE INDEX idx_donor_identity ON donor(donor_name, IFNULL(city, ''), IFNULL(state, ''));
 `;
 
-// Every v1 database holds only seeded mock rows, so clearing them is lossless.
+// (claude) v3: explicit expiry timestamps and HTTP validators so ingest skips unexpired
+// data and revalidates expired data with conditional requests. member_congress maps
+// bioguide IDs to Voteview ICPSR IDs, which can change between congresses.
+const SCHEMA_V3 = `
+ALTER TABLE app_sync ADD COLUMN expires_at TEXT;
+ALTER TABLE app_sync ADD COLUMN changed_at TEXT;
+ALTER TABLE app_sync ADD COLUMN etag TEXT;
+ALTER TABLE app_sync ADD COLUMN last_modified TEXT;
+ALTER TABLE fetch_status ADD COLUMN expires_at TEXT;
+
+CREATE TABLE member_congress (
+  bioguide_id    TEXT NOT NULL,
+  congress       INTEGER NOT NULL,
+  chamber        TEXT NOT NULL,
+  icpsr          INTEGER NOT NULL,
+  nominate_dim1  REAL,
+  PRIMARY KEY (bioguide_id, congress, chamber)
+);
+`;
+
+// (claude) v4: House Clerk periodic transaction reports. Filings are immutable (amendments
+// get new DocIDs), so parsed_at marks a filing as done for good.
+const SCHEMA_V4 = `
+CREATE TABLE disclosure_filing (
+  doc_id        TEXT PRIMARY KEY NOT NULL,
+  politician_id TEXT REFERENCES politician(bioguide_id) ON DELETE CASCADE,
+  filer_name    TEXT NOT NULL,
+  state_dst     TEXT NOT NULL,
+  filing_year   INTEGER NOT NULL,
+  filing_date   TEXT,
+  is_electronic INTEGER NOT NULL,
+  parsed_at     TEXT,
+  trade_count   INTEGER,
+  parse_error   TEXT
+);
+CREATE INDEX idx_filing_politician_year ON disclosure_filing(politician_id, filing_year);
+
+ALTER TABLE stock_trade ADD COLUMN filing_doc_id TEXT REFERENCES disclosure_filing(doc_id) ON DELETE CASCADE;
+ALTER TABLE stock_trade ADD COLUMN asset_type TEXT;
+CREATE INDEX idx_trade_filing ON stock_trade(filing_doc_id);
+`;
+
+// (claude) Every v1 database holds only seeded mock rows, so clearing them is lossless.
 const CLEAR_MOCK_DATA = `
 DELETE FROM cross_reference_flag; DELETE FROM vote_record; DELETE FROM vote;
 DELETE FROM bill_cosponsor; DELETE FROM bill; DELETE FROM stock_trade;
@@ -191,6 +233,16 @@ export async function migrateDbIfNeeded(db: SQLiteDatabase) {
   if (currentVersion === 1) {
     await db.execAsync(SCHEMA_V2);
     currentVersion = 2;
+  }
+
+  if (currentVersion === 2) {
+    await db.execAsync(SCHEMA_V3);
+    currentVersion = 3;
+  }
+
+  if (currentVersion === 3) {
+    await db.execAsync(SCHEMA_V4);
+    currentVersion = 4;
   }
 
   if (freshInstall && USE_MOCK_DATA) await seedMockData(db);

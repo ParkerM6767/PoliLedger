@@ -1,7 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { billId, billLabel, listRecentBills, listSponsoredLegislation, type CongressBill } from '@/api/congress';
-import { markAppSync, markFetched } from '@/ingest/freshness';
+import { EXPIRY, markAppSync, markFetched } from '@/ingest/freshness';
 
 async function upsertBills(db: SQLiteDatabase, bills: CongressBill[], sponsorId: string | null) {
   for (const bill of bills) {
@@ -31,7 +31,7 @@ export async function ingestRecentBills(db: SQLiteDatabase) {
   const { bills } = await listRecentBills(25);
   await db.withTransactionAsync(async () => {
     await upsertBills(db, bills, null);
-    await markAppSync(db, 'recent_bills', 'congress.gov');
+    await markAppSync(db, 'recent_bills', 'congress.gov', EXPIRY.recentBills);
   });
   return bills.length;
 }
@@ -42,7 +42,7 @@ export async function ingestSponsoredBills(db: SQLiteDatabase, bioguideId: strin
   const bills = sponsoredLegislation.filter((b) => b.type && b.number);
   await db.withTransactionAsync(async () => {
     await upsertBills(db, bills, bioguideId);
-    await markFetched(db, bioguideId, 'sponsored_bills', 'congress.gov');
+    await markFetched(db, bioguideId, 'sponsored_bills', 'congress.gov', EXPIRY.sponsoredBills);
   });
   return bills.length;
 }

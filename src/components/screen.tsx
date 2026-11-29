@@ -8,7 +8,13 @@ type ScreenProps = ScrollViewProps & {
   header?: React.ReactNode;
 };
 
-export function Screen({withTabBar, header, children, contentContainerClassName, ...props}: ScreenProps) {
+export function Screen({
+  withTabBar,
+  header,
+  children,
+  contentContainerClassName,
+  ...props
+}: ScreenProps) {
   const insets = useSafeAreaInsets();
 
   return (

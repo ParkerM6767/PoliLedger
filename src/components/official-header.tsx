@@ -5,10 +5,12 @@ import { Icon } from '@/components/icon';
 
 type OfficialHeaderProps = {
   name: string;
+  /** Section title shown in the card beneath the official's name. */
   section: string;
   subtitle?: string;
 };
 
+/** Header used by the official sub-screens (record, contributions, disclosures). */
 export function OfficialHeader({ name, section, subtitle }: OfficialHeaderProps) {
   return (
     <View className="gap-3 px-4 pb-2">

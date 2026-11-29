@@ -9,9 +9,8 @@ import { feed } from "@/data/mock";
 export default function Home() {
   return (
     <Screen withTabBar>
-      <View className="pb-5 pt-10 mt-5">
-        <Text className="text-6xl font-bold text-black dark:text-white leading-normal">PoliLedger</Text>
-        <Text className="text-2xl font-bold text-black dark:text-white leading-normal">Newest Activity</Text>
+      <View className="pb-2">
+        <Text className="text-5xl font-bold text-black dark:text-white">PoliLedger</Text>
       </View>
 
       <SearchBar asLink />

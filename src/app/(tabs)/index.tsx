@@ -34,11 +34,8 @@ export default function Home() {
 
   return (
     <Screen withTabBar refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-      <Text className="pt-6 text-xs uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
-        Data is ingested locally from public sources
-      </Text>
-      <View className="pb-2">
-        <Text className="text-5xl font-bold text-black dark:text-white">PoliLedger</Text>
+      <View className="pb-2 pt-10 mb-5">
+        <Text className="text-6xl leading-normal font-bold text-black dark:text-white">PoliLedger</Text>
       </View>
 
       <SearchBar asLink />

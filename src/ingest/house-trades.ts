@@ -21,7 +21,7 @@ const normalize = (name: string) =>
 
 type HouseMember = { bioguideId: string; fullName: string; state: string; district: number | null };
 
-// (claude) The index has no bioguide IDs; match on seat plus last name so a seat that changed
+// The index has no bioguide IDs; match on seat plus last name so a seat that changed
 // hands mid-year (special election) isn't misattributed.
 function matchFiler(filing: ClerkFiling, members: HouseMember[]) {
   const seat = parseStateDistrict(filing.stateDst);
@@ -29,7 +29,7 @@ function matchFiler(filing: ClerkFiling, members: HouseMember[]) {
   const last = normalize(filing.last);
   const sameName = members.filter((m) => m.state === seat.state && last && normalize(m.fullName).includes(last));
   const match = sameName.find((m) => (m.district ?? 0) === seat.district);
-  // (claude) Some index rows carry a stale district; accept a unique same-state name match.
+  // Some index rows carry a stale district; accept a unique same-state name match.
   return match?.bioguideId ?? (sameName.length === 1 ? sameName[0].bioguideId : null);
 }
 
@@ -100,7 +100,7 @@ async function parseFiling(db: SQLiteDatabase, bioguideId: string, filing: Pendi
         filing.docId
       );
     }
-    // (claude) Parse failures are recorded too: the PDF won't change, so retrying can't help.
+    // Parse failures are recorded too: the PDF won't change, so retrying can't help.
     await db.runAsync(
       'UPDATE disclosure_filing SET parsed_at = ?, trade_count = ?, parse_error = ? WHERE doc_id = ?',
       new Date().toISOString(),
@@ -112,7 +112,7 @@ async function parseFiling(db: SQLiteDatabase, bioguideId: string, filing: Pendi
 }
 
 /**
- * (claude) Trades for one calendar year. Filings for December trades often land in January,
+ * Trades for one calendar year. Filings for December trades often land in January,
  * so the following year's index is read too. Already-parsed filings are never re-downloaded.
  */
 export async function ingestOfficialTrades(
@@ -140,7 +140,7 @@ export async function ingestOfficialTrades(
     try {
       await parseFiling(db, bioguideId, filing);
     } catch (error) {
-      // (claude) Network errors leave parsed_at NULL so the filing is retried next time.
+      // Network errors leave parsed_at NULL so the filing is retried next time.
       failures.push(error instanceof ApiError ? error.message : `Filing ${filing.docId} could not be downloaded`);
     }
   }

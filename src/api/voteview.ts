@@ -11,7 +11,7 @@ export const congressForYear = (year: number) => Math.floor((year - 1789) / 2) +
 
 export const currentCongress = () => congressForYear(new Date().getFullYear());
 
-// (claude) Unique across chambers and congresses, e.g. 119th Senate roll call 42 -> 11950042.
+// Unique across chambers and congresses, e.g. 119th Senate roll call 42 -> 11950042.
 export const voteviewVoteId = (congress: number, chamber: string, rollnumber: number) =>
   congress * 100_000 + (chamber === 'Senate' ? 50_000 : 0) + rollnumber;
 
@@ -58,7 +58,7 @@ export function parseCsv(text: string): Record<string, string>[] {
 
 const BILL_TYPES = /^(HR|HRES|HJRES|HCONRES|S|SRES|SJRES|SCONRES)(\d+)$/;
 
-/** (claude) "HRES5" -> { billId: "hres5-119", label: "H.Res. 5" }; nominations and blanks -> null */
+/** "HRES5" -> { billId: "hres5-119", label: "H.Res. 5" }; nominations and blanks -> null */
 export function parseBillNumber(raw: string | undefined, congress: number) {
   const match = raw?.replace(/[\s.]/g, '').toUpperCase().match(BILL_TYPES);
   if (!match) return null;
@@ -66,7 +66,7 @@ export function parseBillNumber(raw: string | undefined, congress: number) {
   return { billId: `${type.toLowerCase()}${number}-${congress}`, label: billLabel({ type, number }) };
 }
 
-/** (claude) Voteview cast codes: 1-3 yea, 4-6 nay, 7 present, 8-9 not voting, 0 not a member. */
+/** Voteview cast codes: 1-3 yea, 4-6 nay, 7 present, 8-9 not voting, 0 not a member. */
 export function castCodeToPosition(code: number) {
   if (code >= 1 && code <= 3) return 'Yea';
   if (code >= 4 && code <= 6) return 'Nay';
@@ -78,7 +78,7 @@ export function castCodeToPosition(code: number) {
 export type MemberVote = { chamber: string; rollnumber: number; castCode: number };
 
 /**
- * (claude) Pulls one member's rows out of an HS{congress}_votes.csv body without splitting the whole file.
+ * Pulls one member's rows out of an HS{congress}_votes.csv body without splitting the whole file.
  * Rows look like `119,House,1,14854,1,99.6`.
  */
 export function extractMemberVotes(text: string, icpsr: number, chamber: string): MemberVote[] {

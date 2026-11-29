@@ -6,7 +6,7 @@ export const MINUTE = 60_000;
 export const HOUR = 60 * MINUTE;
 export const DAY = 24 * HOUR;
 
-/** (claude) How long each dataset is trusted before ingest may touch the network again. */
+/** How long each dataset is trusted before ingest may touch the network again. */
 export const EXPIRY = {
   members: 7 * DAY,
   recentBills: 15 * MINUTE,
@@ -62,7 +62,7 @@ export function markAppSync(db: SQLiteDatabase, key: string, source: string, ttl
   );
 }
 
-/** (claude) Extends the expiry after the source confirmed nothing changed; `changed_at` is kept. */
+/** Extends the expiry after the source confirmed nothing changed; `changed_at` is kept. */
 export function renewAppSync(db: SQLiteDatabase, key: string, ttlMs: number) {
   return db.runAsync(
     'UPDATE app_sync SET last_fetched_at = ?, expires_at = ? WHERE sync_key = ?',

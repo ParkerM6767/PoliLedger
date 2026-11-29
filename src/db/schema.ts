@@ -164,7 +164,7 @@ CREATE INDEX idx_committee_report_committee ON committee_report(fec_committee_id
 CREATE UNIQUE INDEX idx_donor_identity ON donor(donor_name, IFNULL(city, ''), IFNULL(state, ''));
 `;
 
-// (claude) v3: explicit expiry timestamps and HTTP validators so ingest skips unexpired
+// v3: explicit expiry timestamps and HTTP validators so ingest skips unexpired
 // data and revalidates expired data with conditional requests. member_congress maps
 // bioguide IDs to Voteview ICPSR IDs, which can change between congresses.
 const SCHEMA_V3 = `
@@ -184,7 +184,7 @@ CREATE TABLE member_congress (
 );
 `;
 
-// (claude) v4: House Clerk periodic transaction reports. Filings are immutable (amendments
+// v4: House Clerk periodic transaction reports. Filings are immutable (amendments
 // get new DocIDs), so parsed_at marks a filing as done for good.
 const SCHEMA_V4 = `
 CREATE TABLE disclosure_filing (
@@ -206,7 +206,7 @@ ALTER TABLE stock_trade ADD COLUMN asset_type TEXT;
 CREATE INDEX idx_trade_filing ON stock_trade(filing_doc_id);
 `;
 
-// (claude) Every v1 database holds only seeded mock rows, so clearing them is lossless.
+// Every v1 database holds only seeded mock rows, so clearing them is lossless.
 const CLEAR_MOCK_DATA = `
 DELETE FROM cross_reference_flag; DELETE FROM vote_record; DELETE FROM vote;
 DELETE FROM bill_cosponsor; DELETE FROM bill; DELETE FROM stock_trade;

@@ -69,7 +69,6 @@ export async function getJson<T>(source: string, base: string, path: string, par
   return (await res.json()) as T;
 }
 
-/** (claude) Conditional GET: sends the stored ETag/Last-Modified and reports unchanged on 304. */
 async function getIfChanged<T>(
   source: string,
   url: string,
@@ -82,7 +81,7 @@ async function getIfChanged<T>(
 
   const res = await request(source, url, headers);
   const etag = res.headers.get('etag');
-  // (claude) Native HTTP caches may turn a 304 into a cached 200, so compare ETags too.
+  // handle not modfied return code
   if (res.status === 304 || (etag && validators?.etag && etag === validators.etag)) return { changed: false };
   return { changed: true, body: await read(res), etag, lastModified: res.headers.get('last-modified') };
 }

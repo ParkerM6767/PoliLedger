@@ -35,7 +35,7 @@ async function applyMembers(db: SQLiteDatabase, congress: number, text: string) 
         score
       );
       if (score !== null) {
-        // (claude) The current congress's score wins; older files only fill gaps.
+        // The current congress's score wins; older files only fill gaps.
         await db.runAsync(
           `UPDATE politician SET ideology_score = ? WHERE bioguide_id = ?${isCurrent ? '' : ' AND ideology_score IS NULL'}`,
           score,
@@ -53,7 +53,7 @@ async function applyRollcalls(db: SQLiteDatabase, congress: number, text: string
     for (const r of rows) {
       const bill = parseBillNumber(r.bill_number, congress);
       if (bill) {
-        // (claude) Placeholder so vote.bill_id satisfies its FK; Congress.gov fills in details later.
+        // Placeholder so vote.bill_id satisfies its FK; Congress.gov fills in details later.
         await db.runAsync(
           'INSERT OR IGNORE INTO bill (bill_id, congress_number, act_name, short_title) VALUES (?, ?, ?, ?)',
           bill.billId,
@@ -97,7 +97,7 @@ export async function syncCongressIndex(db: SQLiteDatabase, congress: number) {
   });
 }
 
-/** (claude) One member's positions for one congress, extracted from the cached ~10 MB votes file. */
+/** One member's positions for one congress, extracted from the cached ~10 MB votes file. */
 export async function ingestMemberVotes(db: SQLiteDatabase, bioguideId: string, congress: number) {
   await syncCongressIndex(db, congress);
 
@@ -112,7 +112,7 @@ export async function ingestMemberVotes(db: SQLiteDatabase, bioguideId: string, 
     apply: (text) => textCache.write(fileKey, text),
   });
 
-  // (claude) Skip re-extraction unless the votes file changed since this member was last extracted.
+  // Skip re-extraction unless the votes file changed since this member was last extracted.
   const category = `votes_${congress}`;
   const [file, extractedAt] = await Promise.all([getAppSync(db, fileKey), getFetchedAt(db, bioguideId, category)]);
   if (extractedAt && file?.changedAt && extractedAt >= file.changedAt) return;
@@ -137,7 +137,7 @@ export async function ingestMemberVotes(db: SQLiteDatabase, bioguideId: string, 
       const position = castCodeToPosition(v.castCode);
       if (!position) continue;
       const voteId = voteviewVoteId(congress, v.chamber, v.rollnumber);
-      // (claude) The votes file can be newer than the roll-call file; skip rows without a vote yet.
+      // The votes file can be newer than the roll-call file; skip rows without a vote yet.
       await db.runAsync(
         `INSERT INTO vote_record (vote_id, politician_id, position)
          SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM vote WHERE vote_id = ?)`,

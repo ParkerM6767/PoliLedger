@@ -42,11 +42,11 @@ export function parseFilingIndex(zip: Uint8Array): ClerkFiling[] {
     }));
 }
 
-// (claude) Electronically filed PTRs have 8-digit IDs starting with 2; 8/9-prefixed IDs are
+// Electronically filed PTRs have 8-digit IDs starting with 2; 8/9-prefixed IDs are
 // scanned paper forms with no extractable text.
 export const isElectronicPtr = (docId: string) => /^2\d{7}$/.test(docId);
 
-/** (claude) "MO04" -> { state: "MO", district: 4 }; at-large seats use 00 or AL. */
+/** "MO04" -> { state: "MO", district: 4 }; at-large seats use 00 or AL. */
 export function parseStateDistrict(stateDst: string) {
   const m = stateDst.match(/^([A-Z]{2})(\d{1,2}|AL)?$/);
   if (!m) return null;
@@ -119,7 +119,7 @@ export function parsePtrTrades(pages: string[][]): PtrTrade[] {
       current.assetDone = true;
       continue;
     }
-    // (claude) A wrapped amount ("$50,001 -" / "$100,000") continues at the right edge of the
+    // A wrapped amount ("$50,001 -" / "$100,000") continues at the right edge of the
     // next line, after any wrapped asset-name text.
     let rest = line;
     const amountTail = rest.match(/(?:^|\s)(\$[\d,]+)\s*$/);

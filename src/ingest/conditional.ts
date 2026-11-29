@@ -11,13 +11,13 @@ type SyncSourceOptions<T> = {
   source: string;
   url: string;
   ttlMs: number;
-  /** (claude) False when the local copy is gone (e.g. OS evicted the cache file), forcing a full download. */
+  /** False when the local copy is gone (e.g. OS evicted the cache file), forcing a full download. */
   hasLocalCopy?: boolean;
   apply: (body: T) => Promise<void>;
 };
 
 /**
- * (claude) Ingest validation gate:
+ * Ingest validation gate:
  * 1. Before expires_at: no network request at all.
  * 2. After expiry: conditional GET; on 304/same ETag only the expiry is extended.
  * 3. Only changed data is parsed and written, and changed_at is bumped.

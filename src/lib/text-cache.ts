@@ -1,6 +1,6 @@
 import { File, Paths } from 'expo-file-system';
 
-// (claude) Large raw downloads (Voteview vote files) live in the OS cache directory, not SQLite.
+// Large raw downloads (Voteview vote files) live in the OS cache directory, not SQLite.
 // The OS may evict them; callers check has() and refetch.
 const fileFor = (key: string) => new File(Paths.cache, `poliledger-${key.replace(/[^a-z0-9-]/gi, '_')}.csv`);
 

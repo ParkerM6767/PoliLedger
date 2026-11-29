@@ -1,4 +1,4 @@
-// (claude) expo-file-system has no web support, so web keeps downloads for the session only.
+// expo-file-system has no web support, so web keeps downloads for the session only.
 const memory = new Map<string, string>();
 
 export const textCache = {

@@ -2,7 +2,7 @@ import { inflateSync, unzlibSync } from 'fflate';
 
 import { createDecryptor, type Decryptor } from '@/lib/pdf-crypt';
 
-// (claude) Minimal PDF text extractor for machine-generated filings (House Clerk PTRs):
+// Minimal PDF text extractor for machine-generated filings (House Clerk PTRs):
 // FlateDecode streams, Type0/Identity-H fonts with ToUnicode CMaps, and simple 1-byte fonts.
 // RC4 encryption with an empty user password is handled; no object streams or OCR, so
 // scanned paper filings yield no text.
@@ -92,7 +92,7 @@ const ref = (dict: string, key: string) => {
   return m ? Number(m[1]) : null;
 };
 
-/** (claude) Returns the inline `<< ... >>` value of `key`, or the referenced object's dict. */
+/** Returns the inline `<< ... >>` value of `key`, or the referenced object's dict. */
 function subDict(objects: Objects, dict: string, key: string) {
   const at = dict.search(new RegExp(`/${key}\\s*<<`));
   if (at !== -1) {
@@ -341,8 +341,8 @@ function runContent(objects: Objects, content: string, resources: string, startC
   }
 }
 
-/** (claude) Text of each page, as lines ordered top to bottom and items left to right. */
-/** (claude) Pages in /Kids order (object numbers don't follow reading order). */
+/** Text of each page, as lines ordered top to bottom and items left to right. */
+/** Pages in /Kids order (object numbers don't follow reading order). */
 function pageOrder(objects: Objects) {
   const isPage = (o: PdfObject | undefined) => !!o && /\/Type\s*\/Page\b/.test(o.dict);
   const root = [...objects.values()].find((o) => /\/Type\s*\/Pages\b/.test(o.dict) && !/\/Parent\s/.test(o.dict));

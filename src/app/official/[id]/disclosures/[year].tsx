@@ -17,7 +17,7 @@ import { ensureOfficialTrades, tradesSyncKey } from "@/ingest";
 import { useOfficialSync } from "@/ingest/hooks";
 import { formatDate } from "@/lib/official";
 
-// (claude) STOCK Act: transactions must be reported within 45 days.
+// STOCK Act: transactions must be reported within 45 days.
 const STOCK_ACT_DAYS = 45;
 const DAY_MS = 86_400_000;
 

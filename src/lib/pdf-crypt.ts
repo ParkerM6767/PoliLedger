@@ -1,4 +1,4 @@
-// (claude) PDF Standard Security Handler, revisions 2-3 (RC4) with an empty user password.
+// PDF Standard Security Handler, revisions 2-3 (RC4) with an empty user password.
 // House Clerk PTRs are RC4-encrypted but open without a password in any viewer; this does
 // the same key derivation a viewer does (PDF 1.7 spec, 7.6.3.3 Algorithm 2).
 

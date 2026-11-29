@@ -2,40 +2,52 @@ import { useLocalSearchParams } from "expo-router";
 import { Text, View } from "react-native";
 
 import { Card } from "@/components/card";
+import { EmptyState, InlineLoading } from "@/components/loading-screen";
 import { OfficialHeader } from "@/components/official-header";
+import { OfficialSyncNotice } from "@/components/official-sync-notice";
 import { Screen } from "@/components/screen";
-import { contributionsByYear, getOfficial } from "@/data/mock";
+import { formatDollars, YearChart } from "@/components/year-chart";
+import { getContributionsByYear, getContributionSummary } from "@/db/queries";
+import { useOfficial, useQuery } from "@/db/use-query";
+import { useOfficialSync } from "@/ingest/hooks";
 
-const CHART_HEIGHT = 280;
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <View className="flex-1 gap-0.5">
+      <Text className="text-xs text-neutral-500 dark:text-neutral-400">{label}</Text>
+      <Text numberOfLines={1} className="text-base font-semibold text-black dark:text-white">
+        {value}
+      </Text>
+    </View>
+  );
+}
 
 export default function Contributions() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const official = getOfficial(id);
-  const max = Math.max(...contributionsByYear.map((c) => c.total));
+  const { data: official } = useOfficial(id);
+  const sync = useOfficialSync(id);
+  const { data, loading } = useQuery(
+    async (db) => ({
+      totals: await getContributionsByYear(db, id),
+      summary: await getContributionSummary(db, id),
+    }),
+    [id]
+  );
+  const waiting = (loading && !data) || (sync?.status === "running" && !data?.totals.length);
 
   return (
-    <Screen header={<OfficialHeader name={official.fullName} section="Campaign Contributions" />}>
+    <Screen header={<OfficialHeader name={official?.fullName ?? ""} section="Campaign Contributions" />}>
+      <OfficialSyncNotice id={id} />
+      {data?.summary?.totalRaised ? (
+        <Card className="flex-row gap-3">
+          <Stat label="Raised this cycle" value={formatDollars(data.summary.totalRaised)} />
+          <Stat label="Top donor employer" value={data.summary.topEmployer ?? "—"} />
+        </Card>
+      ) : null}
       <Card>
-        <View className="flex-row items-end justify-around gap-3" style={{ height: CHART_HEIGHT }}>
-          {contributionsByYear.map((c) => (
-            <View key={c.year} className="flex-1 items-center gap-2">
-              <Text className="text-xs text-neutral-500 dark:text-neutral-400">
-                ${Math.round(c.total / 1000)}k
-              </Text>
-              <View
-                className="w-full rounded-t-md bg-blue-600 dark:bg-blue-400"
-                style={{ height: (c.total / max) * (CHART_HEIGHT - 48) }}
-              />
-            </View>
-          ))}
-        </View>
-        <View className="flex-row justify-around gap-3 pt-2">
-          {contributionsByYear.map((c) => (
-            <Text key={c.year} className="flex-1 text-center font-semibold text-black dark:text-white">
-              {c.year}
-            </Text>
-          ))}
-        </View>
+        {waiting ? <InlineLoading /> : null}
+        {!waiting && data?.totals.length === 0 ? <EmptyState message="No FEC filings on record" /> : null}
+        {data?.totals.length ? <YearChart kind="bar" data={data.totals} height={300} /> : null}
       </Card>
     </Screen>
   );

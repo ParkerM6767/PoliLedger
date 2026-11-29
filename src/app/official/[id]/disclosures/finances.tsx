@@ -1,57 +1,28 @@
 import { useLocalSearchParams } from "expo-router";
-import { useState } from "react";
-import { Text, useColorScheme, View } from "react-native";
-import { LineChart } from "react-native-chart-kit/v2";
+import { Text } from "react-native";
 
 import { Card } from "@/components/card";
+import { EmptyState, InlineLoading } from "@/components/loading-screen";
 import { OfficialHeader } from "@/components/official-header";
 import { Screen } from "@/components/screen";
-import { assetsOverTime, getOfficial } from "@/data/mock";
-
-const chartConfig = {
-  light: { background: "transparent", plotBackground: "transparent", tooltip: { background: "#ffffff" } },
-  dark: { background: "transparent", plotBackground: "transparent", tooltip: { background: "#262626" } },
-};
-
-function formatDollars(value: number) {
-  if (value >= 1000000) return `$${(value / 1000000).toFixed(1)}M`;
-  if (value >= 1000) return `$${Math.round(value / 1000)}k`;
-  return `$${value}`;
-}
+import { YearChart } from "@/components/year-chart";
+import { getAssetsByYear } from "@/db/queries";
+import { useOfficial, useQuery } from "@/db/use-query";
 
 export default function Finances() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const official = getOfficial(id);
-  const scheme = useColorScheme();
-  const [width, setWidth] = useState(0);
+  const { data: official } = useOfficial(id);
+  const { data: assets, loading } = useQuery((db) => getAssetsByYear(db, id), [id]);
 
   return (
-    <Screen header={<OfficialHeader name={official.fullName} section="Finances" />}>
+    <Screen header={<OfficialHeader name={official?.fullName ?? ""} section="Finances" />}>
       <Card className="gap-2">
-        <Text className="font-semibold text-black dark:text-white">Dollars</Text>
-        <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
-          {width > 0 && (
-            <LineChart
-              data={assetsOverTime}
-              xKey="year"
-              series={[
-                {
-                  yKey: "total",
-                  label: "Assets",
-                  color: scheme === "dark" ? "#3b82f6" : "#1d4ed8",
-                },
-              ]}
-              width={width}
-              height={320}
-              theme="system"
-              preset={chartConfig}
-              showDots
-              tooltip
-              formatYLabel={formatDollars}
-              accessibilityLabel={`${official.fullName} personal assets over time`}
-            />
-          )}
-        </View>
+        <Text className="text-sm text-neutral-500 dark:text-neutral-400">
+          Estimated assets (midpoint of disclosed range)
+        </Text>
+        {loading && !assets ? <InlineLoading /> : null}
+        {assets?.length === 0 ? <EmptyState message="Asset disclosures aren't imported yet" /> : null}
+        {assets?.length ? <YearChart kind="line" data={assets} height={320} /> : null}
         <Text className="text-center font-semibold text-black dark:text-white">Timeline</Text>
       </Card>
     </Screen>

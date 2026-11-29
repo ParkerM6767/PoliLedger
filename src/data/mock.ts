@@ -24,14 +24,6 @@ export type StockTrade = {
   amountRange: string;
 };
 
-export const officials: Official[] = [
-  { bioguideId: 'P000001', fullName: 'Jane Politics', party: 'D', state: 'NY', chamber: 'Senate', termStart: '2022-01-03', termEnd: '2026-01-03' },
-  { bioguideId: 'P000002', fullName: 'John Politics', party: 'R', state: 'FL', chamber: 'House', district: 7, termStart: '2023-01-03', termEnd: '2025-01-03' },
-  { bioguideId: 'P000003', fullName: 'Alexis Senate', party: 'D', state: 'CA', chamber: 'House', district: 12, termStart: '2021-01-03', termEnd: '2027-01-03' },
-  { bioguideId: 'P000004', fullName: 'Sam Party', party: 'I', state: 'VT', chamber: 'Senate', termStart: '2019-01-03', termEnd: '2025-01-03' },
-  { bioguideId: 'P000005', fullName: 'Arnold Schwarzenegger', party: 'R', state: 'CA', chamber: 'Senate', termStart: '2020-01-03', termEnd: '2026-01-03' },
-];
-
 export const feed: FeedItem[] = [
   { id: '1', title: 'New Legislation', subtitle: 'H.R. 1 - BILL Act' },
   { id: '2', title: 'New Legislation', subtitle: 'H.R. 2 - BILL2 Act' },
@@ -85,3 +77,29 @@ export function termYears(o: Official) {
   const end = Math.min(new Date(o.termEnd).getFullYear(), new Date().getFullYear());
   return Array.from({ length: end - start + 1 }, (_, i) => end - i);
 }
+// mock data for initial UI
+
+import type { Official } from '@/db/types';
+
+export const officials: Official[] = [
+  { bioguideId: 'P000001', fullName: 'Jane Politics', party: 'D', state: 'NY', chamber: 'Senate', district: null, ideologyScore: -0.42, termStart: '2022-01-03', termEnd: '2026-01-03' },
+  { bioguideId: 'P000002', fullName: 'John Politics', party: 'R', state: 'FL', chamber: 'House', district: 7, ideologyScore: 0.51, termStart: '2023-01-03', termEnd: '2025-01-03' },
+  { bioguideId: 'P000003', fullName: 'Alexis Senate', party: 'D', state: 'CA', chamber: 'House', district: 12, ideologyScore: -0.38, termStart: '2021-01-03', termEnd: '2027-01-03' },
+  { bioguideId: 'P000004', fullName: 'Sam Party', party: 'I', state: 'VT', chamber: 'Senate', district: null, ideologyScore: -0.55, termStart: '2019-01-03', termEnd: '2025-01-03' },
+  { bioguideId: 'P000005', fullName: 'Arnold Schwarzenegger', party: 'R', state: 'CA', chamber: 'Senate', district: null, ideologyScore: 0.47, termStart: '2020-01-03', termEnd: '2026-01-03' },
+];
+
+export const tickers = [
+  { ticker: 'AAPL', name: 'Apple Inc.' },
+  { ticker: 'MSFT', name: 'Microsoft Corp.' },
+  { ticker: 'NVDA', name: 'NVIDIA Corp.' },
+  { ticker: 'LMT', name: 'Lockheed Martin Corp.' },
+  { ticker: 'XOM', name: 'Exxon Mobil Corp.' },
+  { ticker: 'PFE', name: 'Pfizer Inc.' },
+];
+
+export const amountRanges = ['$1,001 - $15,000', '$15,001 - $50,000', '$50,001 - $100,000'];
+
+export const policyAreas = ['Foreign Policy', 'Health', 'Energy', 'Taxation', 'Defense', 'Education'];
+
+export const donorNames = ['A. Smith', 'B. Jones', 'C. Garcia', 'D. Chen', 'E. Okafor', 'F. Rossi'];

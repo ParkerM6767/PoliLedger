@@ -8,9 +8,11 @@ const searchIcon = { ios: 'magnifyingglass', android: 'search', web: 'search' } 
 type SearchBarProps = {
   /** When true the bar is a shortcut to the search tab instead of an input. */
   asLink?: boolean;
+  value?: string;
+  onChangeText?: (text: string) => void;
 };
 
-export function SearchBar({ asLink }: SearchBarProps) {
+export function SearchBar({ asLink, value, onChangeText }: SearchBarProps) {
   if (asLink) {
     return (
       <Link href="/explore" asChild>
@@ -36,6 +38,9 @@ export function SearchBar({ asLink }: SearchBarProps) {
         placeholder="Search U.S. Congress"
         placeholderTextColor="#a3a3a3"
         returnKeyType="search"
+        value={value}
+        onChangeText={onChangeText}
+        autoCorrect={false}
         className="flex-1 text-base text-black dark:text-white"
       />
       <Icon name={searchIcon} size={18} />
